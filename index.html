@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Otomasyon atölyesi</title>
+<meta name="description" content="Bot, otomasyon, backtest, Pine Script ve veri toplama hizmetleri. İşini anlat, teklif al.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Düzen: sol hizalı editoryal akış; başlık + teklif formu yan yana, sonra hizmetler, süreç, örnek çıktı, SSS. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --ink:#12202B; --muted:#51616E; --line:#D5DDE3;
+  --accent:#0A6C86; --accent-ink:#FFFFFF; --signal:#D9531E; --code-bg:#12202B; --code-fg:#CFE3EC; --code-dim:#7C97A6;
+  --f-display:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E171E; --surface:#16222B; --ink:#E7EEF2; --muted:#9AAAB5; --line:#27363F;
+  --accent:#4FB6CF; --accent-ink:#06222B; --signal:#F0844F; --code-bg:#091016; --code-fg:#CFE3EC; --code-dim:#6F8896; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E171E; --surface:#16222B; --ink:#E7EEF2; --muted:#9AAAB5; --line:#27363F;
+  --accent:#4FB6CF; --accent-ink:#06222B; --signal:#F0844F; --code-bg:#091016; --code-fg:#CFE3EC; --code-dim:#6F8896; color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);padding-block:0;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:700}
+h2{font-size:clamp(1.4rem,3.5vw,1.9rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:500}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.mark{width:26px;height:26px;border:2px solid var(--accent);border-radius:6px;position:relative}
+.mark::after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:2px;background:var(--signal)}
+nav{display:flex;gap:18px;font-size:.92rem}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;padding-block:28px 56px;align-items:start}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.lead{color:var(--muted);font-size:1.08rem;margin-top:18px;max-width:52ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
+.pills li{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;background:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{font-size:1.2rem}
+form{display:grid;gap:12px;margin-top:14px}
+label{font-size:.85rem;font-weight:500;display:grid;gap:5px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:104px;resize:vertical}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.out{display:none;margin-top:6px;gap:10px}
+.out.on{display:grid}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:.85rem/1.5 var(--f-mono);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px}
+.note{font-size:.8rem;color:var(--muted)}
+section{padding-block:44px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:8px;margin-bottom:26px;max-width:60ch}
+.sec-head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.svc ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:.94rem}
+.svc li{margin-bottom:4px}
+.tag{font-family:var(--f-mono);font-size:.72rem;color:var(--signal);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:s}
+ol.steps li{counter-increment:s;border-left:2px solid var(--accent);padding-left:14px}
+ol.steps li::before{content:"Adım " counter(s);font-family:var(--f-mono);font-size:.75rem;color:var(--accent);display:block;margin-bottom:4px}
+ol.steps p{color:var(--muted);font-size:.93rem;margin-top:4px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.term{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:16px;font:.82rem/1.6 var(--f-mono);overflow-x:auto;min-width:0}
+.term .d{color:var(--code-dim)}
+.term .g{color:#6FD3A0}.term .r{color:#F2907A}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:8px;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding-block:32px 40px;display:grid;gap:10px;color:var(--muted);font-size:.9rem}
+.contact{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;font-family:var(--f-mono);font-size:.82rem;display:inline-flex;gap:8px;align-items:center}
+.chip button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+@media (max-width:760px){.hero,.demo{grid-template-columns:1fr}.hero{gap:28px}}
+@media (prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:translateY(1px)}}
+</style>
+
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span id="brandName">Otomasyon atölyesi</span></div>
+    <nav aria-label="Bölümler"><a href="#hizmetler">Hizmetler</a><a href="#surec">Süreç</a><a href="#sss">Sorular</a><a href="#iletisim">İletişim</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Bot · Otomasyon · Backtest</p>
+        <h1>Tekrar eden işini yazılıma devret.</h1>
+        <p class="lead">Fiyat takibinden Excel raporuna, Telegram alarmından strateji testine kadar, aklındaki işi anlat. Çalışan, belgelenmiş bir script ya da bot olarak teslim edeyim.</p>
+        <ul class="pills">
+          <li>Python</li><li>Binance / TradingView</li><li>Telegram botu</li><li>Excel ve rapor</li><li>Veri toplama</li>
+        </ul>
+      </div>
+
+      <div class="card" id="teklif">
+        <h2>İşini kısaca anlat</h2>
+        <p class="note" style="margin-top:6px">Aşağıdan teklif mesajını oluştur, bana gönder. Tutar ve süreyi işe göre netleştirelim.</p>
+        <form id="f" autocomplete="off">
+          <label for="tur">Ne tür bir iş?
+            <select id="tur">
+              <option>Trading aracı (backtest, alarm, tarama, Pine Script)</option>
+              <option>İşletme otomasyonu (Excel, rapor, stok/fiyat)</option>
+              <option>Veri toplama (scraping)</option>
+              <option>Telegram / WhatsApp botu</option>
+              <option>Başka bir şey</option>
+            </select>
+          </label>
+          <label for="is">Yapılmasını istediğin iş
+            <textarea id="is" placeholder="Örn: Her sabah 09:00'da üç rakip sitenin fiyatını çekip tabloya yazsın."></textarea>
+          </label>
+          <label for="sure">Ne zamana kadar lazım?
+            <select id="sure"><option>Acil değil</option><option>1 hafta içinde</option><option>2–3 gün içinde</option><option>Bugün/yarın</option></select>
+          </label>
+          <div class="row"><button class="btn" type="submit">Mesajı oluştur</button></div>
+        </form>
+        <div class="out" id="out" aria-live="polite">
+          <pre id="msg"></pre>
+          <div class="row">
+            <button class="btn" type="button" id="copy">Kopyala</button>
+            <a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">WhatsApp'ta aç</a>
+          </div>
+          <p class="note" id="copied" hidden>Kopyalandı. İstediğin yere yapıştır.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="hizmetler">
+      <div class="sec-head"><h2>Neler yapıyorum</h2><p>Aşağıdakilere sığmayan bir işin varsa da yaz; yapılabilir olup olmadığını açıkça söylerim.</p></div>
+      <div class="grid">
+        <div class="svc"><p class="tag">Trader araçları</p><h3>Test ve takip</h3>
+          <ul><li>Strateji backtest'i: komisyon, slipaj, gelecek verisi kontrolüyle</li><li>Pine Script gösterge ve alarmları</li><li>Coin tarama tablosu, Telegram alarm botu</li><li>Kâğıt üstünde canlı takip</li></ul></div>
+        <div class="svc"><p class="tag">İşletme</p><h3>Günlük işleri otomatiğe al</h3>
+          <ul><li>Excel/CSV birleştirme, rapor üretme</li><li>Pazaryeri stok ve fiyat eşitleme</li><li>Rakip fiyat takibi</li><li>E-posta ve dosya düzenleme scriptleri</li></ul></div>
+        <div class="svc"><p class="tag">Veri</p><h3>Toplama ve düzenleme</h3>
+          <ul><li>Web sayfalarından tablo çekme</li><li>API'lerden zamanlanmış veri kaydı</li><li>Temiz CSV / Excel çıktısı</li><li>Basit grafik ve özet rapor</li></ul></div>
+      </div>
+      <p class="note" style="margin-top:18px">Al-sat botu da yazarım. Yalnızca aracı yapıyorum, kazanç vaadi vermem ve yatırım tavsiyesi sunmam.</p>
+    </section>
+
+    <section id="surec">
+      <div class="sec-head"><h2>Nasıl ilerliyoruz</h2><p>Her işte aynı dört adım.</p></div>
+      <ol class="steps">
+        <li><h3>Tarif</h3><p>İşi birkaç cümleyle yazarsın. Eksikleri sorarım.</p></li>
+        <li><h3>Teklif</h3><p>Tutar ve teslim süresi, iş başlamadan net olur.</p></li>
+        <li><h3>Teslim</h3><p>Çalışan kod, kurulum notları ve örnek çıktıyla.</p></li>
+        <li><h3>Destek</h3><p>Küçük düzeltme ve soruların için teslimden sonra da yanındayım.</p></li>
+      </ol>
+    </section>
+
+    <section id="ornek">
+      <div class="sec-head"><h2>Örnek çıktı</h2><p>Bir backtest raporunun nasıl göründüğüne dair kurgusal bir örnek. Rakamlar gerçek bir sonuç değildir.</p></div>
+      <div class="demo">
+        <div class="term" role="img" aria-label="Örnek backtest rapor çıktısı">
+<span class="d"># ornek_rapor.txt (kurgusal)</span><br>
+strateji   : 4s mum / 24s bakis / TP5 SL5<br>
+donem      : 60 gun, 3 parcaya bolunmus<br>
+komisyon   : %0.04 + slipaj %0.05 dahil<br>
+<br>
+donem 1    <span class="r">-12.4 USDT</span><br>
+donem 2    <span class="g">+8.1 USDT</span><br>
+donem 3    <span class="r">-3.9 USDT</span><br>
+rastgele kontrol : <span class="d">-6.0 USDT</span><br>
+gelecek veri kontrolu : <span class="g">temiz</span><br>
+<span class="d">sonuc: kriterleri gecmedi</span>
+        </div>
+        <div>
+          <h3>Çıktı bir sonuç söyler, süs değil.</h3>
+          <p class="lead" style="margin-top:10px;font-size:1rem">Raporlar rastgele kontrolle kıyaslanır, dönemlere bölünür ve gelecek veriyi kullanmadığı doğrulanır. Strateji tutmuyorsa bunu açıkça yazarım.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sss">
+      <div class="sec-head"><h2>Sık sorulanlar</h2></div>
+      <details><summary>Fiyat nasıl belirleniyor?</summary><p>İşin kapsamına göre teklif veririm. Küçük bir script ile uçtan uca bir bot farklı emek ister. Teklif, iş başlamadan yazılı olur.</p></details>
+      <details><summary>Hesap anahtarlarımı paylaşmam gerekir mi?</summary><p>Hayır. Anahtarları bana göndermeni istemem. Kodu, anahtarları senin kendi sunucunda gizli bir dosyadan okuyacak şekilde yazarım.</p></details>
+      <details><summary>Yazdığın bot para kazanır mı?</summary><p>Bunu garanti edemem ve kimse edemez. Aracı istediğin kurala göre doğru çalışacak şekilde yazarım, stratejinin kazandırıp kazandırmayacağı ayrı bir konudur. Testle ölçmeyi öneririm.</p></details>
+      <details><summary>Teslimden sonra hata çıkarsa?</summary><p>Teslim ettiğim iş, anlaştığımız kapsamda çalışmıyorsa düzeltirim.</p></details>
+    </section>
+  </main>
+
+  <footer id="iletisim">
+    <h2 style="font-size:1.2rem;color:var(--ink)">İletişim</h2>
+    <div class="contact">
+      <a class="chip" href="https://wa.me/905414623191" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp: <span id="cWa">+90 541 462 31 91</span></a>
+      <a class="chip" href="https://t.me/emrekarac" target="_blank" rel="noopener" style="text-decoration:none">Telegram: <span id="cTg">@emrekarac</span></a>
+    </div>
+    <p class="note">Mesajlara genellikle aynı gün içinde dönerim.</p>
+  </footer>
+</div>
+
+<script>
+// İletişim bilgilerini buradan değiştir (örnek değerler):
+var CONTACT = { whatsapp: "905414623191", brand: "Otomasyon atölyesi" };
+document.getElementById("brandName").textContent = CONTACT.brand;
+var f = document.getElementById("f"), out = document.getElementById("out"), msg = document.getElementById("msg");
+f.addEventListener("submit", function (e) {
+  e.preventDefault();
+  var tur = document.getElementById("tur").value, is = document.getElementById("is").value.trim(), sure = document.getElementById("sure").value;
+  var text = "Merhaba, bir iş için teklif almak istiyorum.\n\nTür: " + tur + "\nİstediğim: " + (is || "(henüz yazmadım)") + "\nZaman: " + sure;
+  msg.textContent = text;
+  out.classList.add("on");
+  document.getElementById("wa").href = "https://wa.me/" + CONTACT.whatsapp + "?text=" + encodeURIComponent(text);
+  document.getElementById("copied").hidden = true;
+});
+document.getElementById("copy").addEventListener("click", function () {
+  var ok = function () { document.getElementById("copied").hidden = false; };
+  try {
+    navigator.clipboard.writeText(msg.textContent).then(ok, function () { var r = document.createRange(); r.selectNodeContents(msg); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  } catch (err) { var r = document.createRange(); r.selectNodeContents(msg); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+});
+</script>
+</body>
+</html>
